@@ -1,0 +1,3538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="version" content="1.2">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BulkGrab — Images, Videos and many more.</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #fafafa;
+      --ink: #171717;
+      --ink-2: #4d4d4d;
+      --ink-3: #666666;
+      --ink-4: #808080;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-light: #ebebeb;
+      --accent: #0072f5;
+      --accent-bg: #ebf5ff;
+      --accent-text: #0068d6;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --green-text: #059669;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+      --red-text: #dc2626;
+      --yellow: #f59e0b;
+      --yellow-bg: #fffbeb;
+      --ship: #ff5b4f;
+      --preview: #de1d8d;
+      --develop: #0a72ef;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 9999px;
+      --shadow-ring: 0 0 0 1px var(--border);
+      --shadow-card: 0 0 0 1px var(--border), 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 8px -8px rgba(0, 0, 0, 0.04);
+      --shadow-elev: 0 0 0 1px var(--border), 0 4px 4px rgba(0, 0, 0, 0.04), 0 16px 16px -8px rgba(0, 0, 0, 0.06);
+      --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition: 0.15s ease;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    ::selection {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    /* ── Layout ────────────────────────────────────────────── */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Header ────────────────────────────────────────────── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--ink);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.72px;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: none;
+      border: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+      background: var(--bg-subtle);
+    }
+    .nav-btn#btn-stop-server{
+      border: 1px solid;
+      margin-left: 10px;
+    }
+
+    /* ── Hero ──────────────────────────────────────────────── */
+    .hero {
+      padding: 80px 0 56px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -2.4px;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      color: var(--ink);
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--ink-2);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Tabs ──────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .tab-btn {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-3);
+      background: none;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+      position: relative;
+      transition: color var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ── Card ──────────────────────────────────────────────── */
+    .card {
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .card-body {
+      padding: 32px;
+    }
+
+    /* ── Form Elements ─────────────────────────────────────── */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+      letter-spacing: -0.1px;
+    }
+
+    .textarea-links {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--ink);
+      background: var(--bg-subtle);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      resize: vertical;
+      outline: none;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: box-shadow var(--transition);
+    }
+
+    .textarea-links:focus {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .textarea-links::placeholder {
+      color: var(--ink-4);
+    }
+
+    .input-field {
+      width: 100%;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--bg-subtle);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      outline: none;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: box-shadow var(--transition);
+    }
+
+    .input-field:focus {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    /* ── Folder Picker ─────────────────────────────────────── */
+    .folder-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .folder-row .input-field {
+      flex: 1;
+    }
+
+    .btn-folder {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--bg-subtle);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-folder:hover {
+      background: var(--border-light);
+    }
+
+    /* ── Buttons ───────────────────────────────────────────── */
+    .btn {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #000;
+    }
+
+    .btn-primary:disabled {
+      background: var(--ink-4);
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* ── Upload Zone ───────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 48px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--bg-subtle);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .upload-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .upload-zone h3 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.32px;
+      margin-bottom: 4px;
+    }
+
+    .upload-zone p {
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .upload-preview {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-ring);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .upload-preview.show {
+      display: flex;
+    }
+
+    .upload-preview .file-name {
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .upload-preview .file-count {
+      font-size: 12px;
+      color: var(--accent-text);
+      background: var(--accent-bg);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ── Stats Row ─────────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-ring);
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -1.12px;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .stat-card.stat-green .stat-value {
+      color: var(--green-text);
+    }
+
+    .stat-card.stat-red .stat-value {
+      color: var(--red-text);
+    }
+
+    .stat-card.stat-blue .stat-value {
+      color: var(--accent-text);
+    }
+
+    .stat-card.stat-ship .stat-value {
+      color: var(--ship);
+    }
+
+    .stat-card.stat-develop .stat-value {
+      color: var(--develop);
+    }
+
+    /* ── Fixed Top Progress Bar (Black) ────────────────────── */
+    .top-progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(0, 0, 0, 0.08);
+      z-index: 999999;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .top-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #000000;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
+      transition: width 0.25s ease;
+    }
+
+    /* ── Table (Fixed 450px with auto scrollbar) ───────────── */
+    .table-wrap {
+      max-height: 450px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .table-wrap::-webkit-scrollbar-track {
+      background: var(--bg-subtle);
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 3px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb:hover {
+      background: var(--ink-4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink-3);
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: 0 1px 0 var(--border-light);
+      white-space: nowrap;
+    }
+
+    td {
+      font-size: 13px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--ink-2);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg-subtle);
+    }
+
+    .td-url {
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* ── Badges ────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-success {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .badge-error {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .badge-pending {
+      background: var(--yellow-bg);
+      color: #b45309;
+    }
+
+    .badge-info {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    /* ── Section ───────────────────────────────────────────── */
+    .section {
+      padding: 40px 0 80px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.96px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── History table ─────────────────────────────────────── */
+    /* The table keeps its natural width; only this box scrolls sideways. */
+    .history-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-ring);
+    }
+
+    .history-table-wrap::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .history-table-wrap::-webkit-scrollbar-track {
+      background: var(--bg-subtle);
+    }
+
+    .history-table-wrap::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 4px;
+    }
+
+    .history-table-wrap::-webkit-scrollbar-thumb:hover {
+      background: var(--ink-4);
+    }
+
+    .history-table {
+      width: 100%;
+      min-width: max-content;
+      border-collapse: collapse;
+    }
+
+    .history-table th,
+    .history-table td {
+      white-space: nowrap;
+    }
+
+    .history-table th {
+      position: static;
+      box-shadow: none;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .history-table th.num,
+    .history-table td.num {
+      text-align: center;
+    }
+
+    .history-table td.num {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .history-table .col-folder {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .history-table .col-links { min-width: 260px; max-width: 360px; font-size: 12px; }
+    .history-table .hl-item { display: block; max-width: 340px; margin-bottom: 4px; }
+    .history-table .hl-item a {
+      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-family: var(--font-mono); color: var(--accent-text); text-decoration: none;
+    }
+    .history-table .hl-item a:hover { text-decoration: underline; }
+    .history-table .hl-name {
+      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      color: var(--ink-4); font-size: 11px; padding-left: 20px;
+    }
+    .history-table .col-links details > summary { cursor: pointer; color: var(--ink-4); margin: 2px 0 4px; }
+    .history-table .hl-copy {
+      border: 0; background: none; padding: 0; cursor: pointer; font: inherit;
+      font-size: 11px; color: var(--ink-4);
+    }
+    .history-table .hl-copy:hover { color: var(--accent-text); }
+
+    /* Delete column stays visible while the rest scrolls sideways */
+    .history-table th.col-actions,
+    .history-table td.col-actions {
+      position: sticky;
+      right: 0;
+      background: var(--bg);
+      box-shadow: -1px 0 0 var(--border-light);
+    }
+
+    .history-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .history-pager .pager-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-pager .pager-pages {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .history-pager .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .history-pager .pager-gap {
+      padding: 0 4px;
+      color: var(--ink-4);
+    }
+
+    .history-table .col-date {
+      color: var(--ink-3);
+    }
+
+    /* ── Empty State ───────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--ink-3);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    /* ── Toast ─────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-elev);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--bg);
+      animation: slideIn 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 400px;
+    }
+
+    .toast.toast-success {
+      box-shadow: 0 0 0 1px #6ee7b7, var(--shadow-elev);
+    }
+
+    .toast.toast-error {
+      box-shadow: 0 0 0 1px #fca5a5, var(--shadow-elev);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(12px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* ── Spinner ───────────────────────────────────────────── */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-light);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── Link counter ──────────────────────────────────────── */
+    .link-counter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin: 8px 0;
+      font-weight: 500;
+    }
+
+    .link-counter span {
+      color: var(--accent-text);
+    }
+
+    /* ── Responsive ────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 32px;
+        letter-spacing: -1.28px;
+      }
+
+      .hero {
+        padding: 48px 0 32px;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .folder-row {
+        flex-direction: column;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ── Modal ─────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 16px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 0 0 1px var(--border), 0 16px 48px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: var(--ink-3);
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 768px) {
+      .modal-overlay {
+        padding: 16px 8px;
+      }
+
+      .modal-body {
+        padding: 18px;
+      }
+    }
+
+    /* ── Live results: summary + per-file progress ─────────── */
+    .results-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sum-pill {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      box-shadow: var(--shadow-ring);
+    }
+
+    .sum-pill b {
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    .sum-blue {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    .sum-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .sum-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .size-text {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-family: var(--font-mono, monospace);
+      white-space: nowrap;
+    }
+    .link-row.sent { opacity: .6; }
+    .queued-tag { font-size: 11px; font-weight: 600; color: #2563eb; background: #eff6ff; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    .speed-text { color: #2563eb; font-weight: 600; white-space: nowrap; }
+    .eta-text { color: #6b7280; white-space: nowrap; }
+
+    .pbar {
+      height: 6px;
+      background: #ececec;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-top: 6px;
+      min-width: 180px;
+    }
+
+    .pbar>span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .pbar.pbar-blue>span {
+      background: var(--accent);
+    }
+
+    .pbar.pbar-green>span {
+      background: var(--green);
+    }
+
+    .pbar.pbar-red>span {
+      background: var(--red);
+    }
+
+    /* size not known yet: moving stripes */
+    .pbar.pbar-indeterminate>span {
+      width: 100%;
+      background: repeating-linear-gradient(45deg, var(--accent) 0 8px, #6aa9f8 8px 16px);
+      background-size: 22px 22px;
+      animation: pbarMove 0.8s linear infinite;
+    }
+
+    @keyframes pbarMove {
+      to {
+        background-position: 22px 0;
+      }
+    }
+
+    .sum-amber { background: var(--yellow-bg); color: #b45309; }
+
+    .net-banner {
+      background: var(--yellow-bg);
+      color: #92400e;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 0 1px #fde68a;
+    }
+
+    .badge-waiting { background: var(--yellow-bg); color: #b45309; }
+    button.badge-toggle { border: 0; font-family: inherit; cursor: pointer; transition: filter .15s, box-shadow .15s; }
+    button.badge-toggle:hover { filter: brightness(.95); box-shadow: 0 0 0 2px rgba(180, 83, 9, .25); }
+    button.badge-toggle:disabled { opacity: .6; cursor: progress; }
+    .pbar.pbar-amber > span { background: var(--yellow); }
+    .td-note.warn { color: #b45309; }
+
+    .btn-resume-row {
+      margin-top: 6px;
+      font-size: 12px;
+      padding: 3px 10px;
+    }
+
+    .sum-slate { background: #eef2f7; color: #475569; }
+    .badge-paused { background: #eef2f7; color: #475569; }
+    .badge-stopped { background: #f1f1f1; color: #6b6b6b; }
+    .pbar.pbar-gray > span { background: #94a3b8; }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-act {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--ink-2);
+      box-shadow: var(--shadow-ring);
+      white-space: nowrap;
+    }
+
+    a.btn-act { text-decoration: none; display: inline-block; }
+    .btn-act:hover { background: var(--bg-subtle); color: var(--ink); }
+    .btn-act.act-resume { color: var(--green-text); background: var(--green-bg); box-shadow: none; }
+    .btn-act.act-pause { color: #b45309; background: var(--yellow-bg); box-shadow: none; }
+    .btn-act.act-stop { color: var(--red-text); background: var(--red-bg); box-shadow: none; }
+    .btn-act:disabled { opacity: 0.5; cursor: wait; }
+
+    /* ── Hidden ────────────────────────────────────────────── */
+    .hidden {
+      display: none !important;
+    }
+
+    /* ── Divider ───────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 24px 0;
+    }
+
+    /* ── Grid-2 ────────────────────────────────────────────── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Link List (typed URLs) ────────────────────────────── */
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-ring);
+      transition: box-shadow var(--transition);
+    }
+
+    .link-row:hover {
+      box-shadow: var(--shadow-card);
+    }
+
+    .link-row-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      width: 24px;
+      text-align: center;
+    }
+
+    .link-row-url {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-row-url.detected-image {
+      color: var(--accent-text);
+    }
+
+    .link-row-url.detected-video {
+      color: var(--ship);
+    }
+
+    .link-type-select {
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+      min-width: 80px;
+    }
+
+    .link-type-select:focus {
+      border-color: var(--accent);
+    }
+
+    .link-type-select option {
+      font-family: var(--font);
+    }
+
+    .link-row-remove {
+      background: none;
+      border: none;
+      color: var(--ink-4);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      font-size: 14px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .link-row-remove:hover {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .link-row-number {
+      font-size: 11px;
+      color: var(--ink-4);
+      font-weight: 500;
+      flex-shrink: 0;
+      width: 22px;
+      text-align: right;
+    }
+
+    /* Link input area */
+    .link-input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .link-input-area .input-field {
+      flex: 1;
+    }
+
+    .link-input-area .btn {
+      flex-shrink: 0;
+    }
+
+    .detected-badge {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .detected-badge.badge-image {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    .detected-badge.badge-video {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .detected-badge.badge-auto {
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+    }
+
+    .detected-badge.badge-page {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+
+    /* ── Download options ──────────────────────────────────── */
+    .opt-block {
+      margin-bottom: 20px;
+    }
+
+    .opt-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .opt-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .opt-hint {
+      font-size: 12px;
+      color: var(--ink-4);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-ring);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .segmented button {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      background: var(--bg);
+      color: var(--ink-3);
+      border: none;
+      border-right: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .segmented button:last-child {
+      border-right: none;
+    }
+
+    .segmented button:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .segmented button.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-ring);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+
+    .chip:hover {
+      background: var(--bg-subtle);
+    }
+
+    .chip.checked {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .chip.chip-all {
+      font-weight: 600;
+    }
+
+    .opt-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-2);
+      cursor: pointer;
+      margin: 0 0 10px;
+      letter-spacing: 0;
+    }
+
+    .opt-check input {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .opt-check small {
+      display: block;
+      color: var(--ink-4);
+      font-size: 12px;
+    }
+
+    .opts-disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .td-note {
+      font-family: var(--font);
+      font-size: 11px;
+      color: var(--ink-4);
+      white-space: normal;
+      margin-top: 2px;
+    }
+
+    .td-note.error {
+      color: var(--red-text);
+    }
+
+    .results-note {
+      font-size: 12px;
+      color: var(--ink-4);
+      margin: -8px 0 12px;
+    }
+
+    .opt-select {
+      font-family: var(--font);
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      margin-left: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Fixed Top Progress Bar (Black) -->
+  <div id="top-progress-wrap" class="top-progress-wrap hidden">
+    <div id="top-progress-bar" class="top-progress-bar" style="width: 0%"></div>
+  </div>
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo" onclick="showSection('download'); return false;">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
+        <span class="logo-text">BulkGrab</span>
+      </a>
+      <nav class="header-nav">
+        <!-- <button class="nav-btn active" id="nav-download" onclick="showSection('download')">Downloader</button> -->
+        <button class="nav-btn" id="nav-history" onclick="showSection('history')">History</button>
+        <button class="nav-btn" id="btn-download-settings" onclick="openSettingsModal()"
+          title="Link type, file types and destination folder">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>Download Settings
+        </button>
+        <button class="nav-btn hidden" id="btn-start-server" onclick="startServer()" style="color:var(--green-text);"
+          title="Start the backend server">
+          <span style="color:var(--green);margin-right:4px;">▶</span> Start Server
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Download Section ────────────────────────────────── -->
+  <section class="section" id="section-download">
+    <div class="container">
+
+      <div class="hero">
+        <div class="hero-badge">v1.3 — Scan whole pages: HTML, CSS, JS, images, videos &amp; more</div>
+        <h1>Bulk Image &amp; Video Downloader</h1>
+        <p>Paste direct image/video links, or whole web page URLs and let BulkGrab find and download every file the page
+          uses. Works from pasted links or an Excel sheet. Pick the file types, choose a folder, and go.</p>
+      </div>
+
+      <!-- Counters for the batch that is processing right now (hidden until a download starts) -->
+      <div class="stats-row hidden" id="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total Items</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-value" id="stat-success">0</div>
+          <div class="stat-label">Downloaded</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-value" id="stat-images">0</div>
+          <div class="stat-label">Images</div>
+        </div>
+        <div class="stat-card stat-ship">
+          <div class="stat-value" id="stat-videos">0</div>
+          <div class="stat-label">Videos</div>
+        </div>
+        <div class="stat-card stat-develop">
+          <div class="stat-value" id="stat-pages">0</div>
+          <div class="stat-label">Web Pages</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-other">0</div>
+          <div class="stat-label">Other files</div>
+        </div>
+        <div class="stat-card stat-red">
+          <div class="stat-value" id="stat-failed">0</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </div>
+
+      <!-- Main Card -->
+      <div class="card">
+        <div class="card-body">
+
+          <!-- Tabs -->
+          <div class="tabs">
+            <button class="tab-btn active" id="tab-textarea" onclick="switchTab('textarea')">
+              Paste Links
+            </button>
+            <button class="tab-btn" id="tab-excel" onclick="switchTab('excel')">
+              Import Excel
+            </button>
+          </div>
+
+          <!-- Tab: Textarea -->
+          <div id="tab-content-textarea" style="margin-top: 24px;">
+            <label>Add your page, image or video URLs</label>
+            <div class="link-input-area">
+              <input type="text" class="input-field" id="single-link-input"
+                placeholder="Paste a URL here and press Enter or click Add" />
+              <button class="btn btn-secondary" onclick="addLinkFromInput()">Add</button>
+            </div>
+            <div style="margin-bottom:8px">
+              <label style="display:inline;margin-right:8px">Or paste multiple at once:</label>
+              <textarea class="textarea-links" id="bulk-links-input"
+                placeholder="Paste multiple URLs here (one per line)&#10;https://example.com (a whole page)&#10;https://example.com/image1.jpg&#10;https://youtube.com/watch?v=abc123"
+                style="min-height:80px;font-size:13px" onblur="addBulkLinks()" onchange="addBulkLinks()"></textarea>
+            </div>
+            <div class="link-counter" id="link-counter">
+              <div>
+                <span id="link-count-num">0</span> links ready —
+                <span id="link-count-breakdown" style="color:var(--ink-4)"></span>
+              </div>
+              <button class="btn btn-sm btn-secondary" id="btn-clear-links" onclick="clearLinkList()"
+                style="margin-left:auto;display:none" title="Remove every link from this list">Clear all</button>
+            </div>
+            <div class="link-list" id="link-list">
+              <!-- Link rows will be rendered here -->
+            </div>
+            <div class="empty-state" id="link-list-empty" style="padding:24px">
+              <p style="font-size:13px;color:var(--ink-4)">No URLs added yet. Paste links above to get started.</p>
+            </div>
+          </div>
+
+          <!-- Tab: Excel -->
+          <div id="tab-content-excel" class="hidden" style="margin-top: 24px;">
+            <label>Upload an Excel sheet of links (page URLs, image URLs, or both)</label>
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+              <div class="upload-icon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#808080" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                  <polyline points="10 9 9 9 8 9" />
+                </svg>
+              </div>
+              <h3>Drop your Excel file here</h3>
+              <p>or click to browse — supports .xlsx, .xlsm and .csv. Every sheet and cell is scanned, including
+                hyperlinked text.</p>
+              <input type="file" id="file-input" accept=".xlsx,.xlsm,.csv,.xls" style="display:none"
+                onchange="handleFileUpload(event)">
+            </div>
+            <div class="upload-preview" id="upload-preview">
+              <span>📄</span>
+              <span class="file-name" id="preview-filename"></span>
+              <span class="file-count" id="preview-count"></span>
+              <button class="btn btn-sm btn-secondary" onclick="clearFile()" style="margin-left:auto">Remove</button>
+            </div>
+            <div class="link-list" id="excel-link-list" style="margin-top:12px"></div>
+            <div class="opt-hint" id="excel-link-more"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Action -->
+          <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center">
+            <span id="status-text" style="font-size:13px;color:var(--ink-3);margin-right:auto"></span>
+            <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+            <button class="btn btn-primary" id="btn-download" onclick="startDownload()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Start Download
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Live Results Table -->
+      <div class="card hidden" id="results-card" style="margin-top:24px">
+        <div class="card-body">
+          <div class="section-title"
+            style="margin-bottom:16px;font-size:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              Live Results
+              <span class="badge badge-info" id="live-status-badge">Downloading...</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a id="btn-zip-batch" class="btn btn-sm btn-primary hidden" href="#" download
+                title="Save every finished file of this batch to this device as one ZIP">⬇ Save all (ZIP)</a>
+              <button id="btn-resume-failed" class="btn btn-sm btn-primary hidden" onclick="resumeFailed()"
+                title="Continue every paused or interrupted file">Resume all</button>
+              <button id="btn-cancel-batch" class="btn btn-sm btn-danger hidden" onclick="cancelCurrentBatch()"
+                title="Cancel this download batch">Cancel Download</button>
+            </div>
+          </div>
+          <div class="results-summary" id="results-summary">
+            <span class="sum-pill sum-blue"><b id="sum-downloading">0</b> Downloading</span>
+            <span class="sum-pill sum-gray"><b id="sum-pending">0</b> Queued</span>
+            <span class="sum-pill sum-amber"><b id="sum-waiting">0</b> Waiting for network</span>
+            <span class="sum-pill sum-slate"><b id="sum-paused">0</b> Paused</span>
+            <span class="sum-pill sum-green"><b id="sum-completed">0</b> Completed</span>
+            <span class="sum-pill sum-red"><b id="sum-failed">0</b> Failed</span>
+            <span class="sum-pill sum-total"><b id="sum-total">0</b> Total files</span>
+          </div>
+          <div class="net-banner hidden" id="net-banner">
+            ⚠ Connection problem — <b id="net-banner-count">0</b> file(s) are paused. They continue automatically
+            from where they stopped as soon as the connection is back.
+          </div>
+          <div class="results-note hidden" id="results-note"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>URL</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th style="min-width:220px">Size (obtained / total)</th>
+                  <th style="min-width:150px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── History Section ─────────────────────────────────── -->
+  <section class="section hidden" id="section-history">
+    <div class="container">
+      <div class="section-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        Download History
+      </div>
+      <!-- Lifetime totals across every download -->
+      <div class="stats-row" id="history-stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="hist-stat-total">0</div>
+          <div class="stat-label">Total Items (all time)</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-value" id="hist-stat-success">0</div>
+          <div class="stat-label">Downloaded</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-value" id="hist-stat-images">0</div>
+          <div class="stat-label">Images</div>
+        </div>
+        <div class="stat-card stat-ship">
+          <div class="stat-value" id="hist-stat-videos">0</div>
+          <div class="stat-label">Videos</div>
+        </div>
+        <div class="stat-card stat-develop">
+          <div class="stat-value" id="hist-stat-pages">0</div>
+          <div class="stat-label">Web Pages</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="hist-stat-other">0</div>
+          <div class="stat-label">Other files</div>
+        </div>
+        <div class="stat-card stat-red">
+          <div class="stat-value" id="hist-stat-failed">0</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </div>
+
+      <div id="history-toolbar" style="display:none;justify-content:flex-end;margin:0 0 12px">
+        <button class="btn btn-sm btn-danger" id="btn-delete-all-history" onclick="deleteAllHistory()"
+          title="Remove every record from the history">Delete all history</button>
+      </div>
+
+      <div id="history-content">
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <h3>No downloads yet</h3>
+          <p>Your download history will appear here after your first batch.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Download Settings Modal ─────────────────────────── -->
+  <div class="modal-overlay hidden" id="settings-modal" onclick="if (event.target === this) closeSettingsModal()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Download Settings <button class="nav-btn" id="btn-stop-server" onclick="stopServer()" style="color:var(--red-text);"
+          title="Stop the running backend server">
+          <span style="color:var(--red);margin-right:4px;">⏹</span> Stop Server
+        </button></h2>
+        <button type="button" class="modal-close" onclick="closeSettingsModal()" title="Close"
+          aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Download options -->
+        <div class="opt-block">
+          <div class="opt-title">What are these links?</div>
+          <div class="segmented" id="link-mode-group">
+            <button type="button" class="active" data-mode="auto" onclick="setLinkMode('auto')">Auto-detect</button>
+            <button type="button" data-mode="pages" onclick="setLinkMode('pages')">Web pages (scan for files)</button>
+            <button type="button" data-mode="direct" onclick="setLinkMode('direct')">Direct file links</button>
+          </div>
+          <div class="opt-hint" id="link-mode-hint"></div>
+        </div>
+
+        <div id="page-options">
+          <div class="opt-block">
+            <div class="opt-title">Files to download from each page</div>
+            <div class="chip-row" id="asset-chips">
+              <div class="chip chip-all checked" role="checkbox" tabindex="0" data-type="all">All</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="html">HTML</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="css">CSS</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="js">JS</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="images">Images</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="videos">Videos &amp; audio</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="fonts">Fonts</div>
+              <div class="chip checked" role="checkbox" tabindex="0" data-type="documents">Documents (PDF, ZIP…)</div>
+            </div>
+            <div class="opt-hint">
+              Each page gets its own folder with <code>images</code>, <code>videos</code>, <code>css</code>,
+              <code>js</code>, <code>fonts</code> and <code>documents</code> sub-folders. Images used by the page's
+              CSS (backgrounds etc.) and its fonts are included too.
+            </div>
+          </div>
+
+          <div class="opt-block">
+            <label class="opt-check">
+              <input type="checkbox" id="opt-same-site">
+              <span>Only files hosted on the same site
+                <small>Skips files from other domains (CDNs, ad networks, social widgets). Subdomains count as the same
+                  site.</small>
+              </span>
+            </label>
+            <label class="opt-check">
+              <input type="checkbox" id="opt-used-only" checked>
+              <span>Only images actually used on the page
+                <small>Skips images that sit in a stylesheet but that nothing on this page uses (unused icons,
+                  shapes, other pages' backgrounds), plus the favicon and social-share (og:image) pictures.
+                  Untick to grab every image found in the CSS.</small>
+              </span>
+            </label>
+            <label class="opt-check">
+              <input type="checkbox" id="opt-embedded">
+              <span>Also download embedded YouTube / Vimeo videos and streams
+                <small>Uses yt-dlp, so it can be slow and large. Applies when "Videos &amp; audio" is selected.</small>
+              </span>
+            </label>
+            <div style="font-size:13px;color:var(--ink-2);margin-bottom:12px">
+              <strong style="color:var(--ink)">JavaScript pages</strong>
+              <select class="opt-select" id="opt-js-render" style="margin-left:8px">
+                <option value="auto">Auto (use a real browser when needed)</option>
+                <option value="always">Always use a real browser</option>
+                <option value="off">Off (plain download only)</option>
+              </select>
+              <small style="display:block;font-size:12px;color:var(--ink-4);margin-top:6px;line-height:1.5">
+                Some pages build their content with JavaScript (product carousels, lazy-loaded galleries) or refuse
+                plain downloads with <em>403 Forbidden</em> (Cloudflare). A real browser loads the finished page,
+                scrolls it to trigger lazy loading, then scans that. <b>Auto</b> does this for blocked pages and pages
+                that look script-driven; pick <b>Always</b> if a page still misses images. It is slower (several
+                seconds per page).
+              </small>
+              <small id="browser-missing-hint" class="hidden"
+                style="display:block;font-size:12px;color:#b45309;margin-top:6px;line-height:1.5">
+                ⚠ The browser add-on is not installed on the server. Run once:
+                <code>pip install playwright</code> then <code>playwright install chromium</code>, and restart.
+              </small>
+            </div>
+            <div id="host-browser-block" style="font-size:13px;color:var(--ink-2);margin-bottom:12px">
+              <label class="opt-check">
+                <input type="checkbox" id="opt-browser-visible">
+                <span>Show the browser window <em>(this computer only)</em>
+                  <small>If a site asks you to prove you are human (captcha), turn this on, add the link again and
+                    complete the check in the window that opens. It is remembered afterwards. Sites that keep
+                    refusing automated browsers cannot be downloaded.</small>
+                </span>
+              </label>
+              <div style="margin-top:8px">
+                <strong style="color:var(--ink)">Proxy</strong> <span style="color:var(--ink-4)">(optional, this computer only)</span>
+                <input type="text" class="input-field" id="opt-proxy" style="margin-top:4px"
+                  placeholder="http://user:password@host:port   or   socks5://host:port">
+                <small id="proxy-hint" style="display:block;font-size:12px;color:var(--ink-4);margin-top:4px;line-height:1.5">
+                  Sends every request (pages, files, videos, browser) through this proxy. Sites that block a country
+                  can only be reached through a proxy located where they allow visitors.
+                </small>
+              </div>
+            </div>
+            <div style="font-size:13px;color:var(--ink-2)">
+              Video quality
+              <select class="opt-select" id="opt-video-quality">
+                <option value="best">Best available</option>
+                <option value="720p">Up to 720p</option>
+                <option value="480p">Up to 480p</option>
+                <option value="audio">Audio only (MP3)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Applies to every link mode, so it lives outside the "files from each page" group -->
+        <div class="opt-block" style="margin-top:18px">
+          <label class="opt-check">
+              <input type="checkbox" id="opt-auto-resume">
+              <span>Auto-resume when the connection drops
+                <small>If the internet or the server goes away, files wait and continue from where they stopped
+                  (checking every few seconds) instead of failing. Turn off to get a manual Resume button
+                  instead.</small>
+              </span>
+            </label>
+        </div>
+
+        <div class="opt-block" style="margin-top:18px">
+          <div style="font-size:13px;color:var(--ink-2)">
+            <strong style="color:var(--ink)">Downloads at a time</strong>
+            <select class="opt-select" id="opt-concurrent" style="margin-left:8px">
+              <option value="1">1 (one after another)</option>
+              <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option><option value="7">7</option>
+              <option value="8">8</option><option value="9">9</option><option value="10">10</option>
+            </select>
+            <small style="display:block;font-size:12px;color:var(--ink-4);margin-top:6px;line-height:1.5">
+              How many files download together. Everything else waits in the queue and starts in the order it was
+              added. Applies right away; files that are already downloading are not interrupted.
+            </small>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Folder Selection -->
+        <label id="folder-label">Destination Folder <span style="font-weight:400;color:var(--ink-4);font-size:12px;">(optional — defaults
+            to app downloads folder)</span></label>
+        <div class="folder-row" id="folder-row">
+          <input type="text" class="input-field" id="folder-path" placeholder="Default: (loading default path...)" />
+          <button class="btn-folder" onclick="browseFolder()" title="Pick folder — type full path or drag a file here">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+            Browse
+          </button>
+        </div>
+        <!-- Quick folder shortcuts -->
+        <div id="folder-shortcuts" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--ink-4);margin-right:4px;align-self:center">Quick:</span>
+          <button class="btn btn-sm btn-secondary" onclick="resetToDefaultFolder()"
+            title="Reset to default app downloads folder">Default (App)</button>
+          <button class="btn btn-sm btn-secondary" onclick="setFolder(getUserPath('Downloads'))"
+            title="Downloads folder">Downloads</button>
+          <button class="btn btn-sm btn-secondary" onclick="setFolder(getUserPath('Desktop'))"
+            title="Desktop folder">Desktop</button>
+          <button class="btn btn-sm btn-secondary" onclick="setFolder(getUserPath('Documents'))"
+            title="Documents folder">Documents</button>
+          <button class="btn btn-sm btn-secondary" onclick="setFolder(getUserPath('Pictures'))"
+            title="Pictures folder">Pictures</button>
+          <button class="btn btn-sm btn-secondary" onclick="setFolder(getUserPath('Videos'))"
+            title="Videos folder">Videos</button>
+          <button class="btn btn-sm btn-secondary" onclick="setFolder(getUserPath('Music'))"
+            title="Music folder">Music</button>
+        </div>
+        <div id="folder-drop-hint" style="font-size:11px;color:var(--ink-4);margin-top:6px">
+          💡 Tip: You can also drag a file from your target folder anywhere onto this page to auto-fill the path.
+        </div>
+
+        <div class="opt-hint" id="settings-hint">
+          💾 Your options and destination folder are saved automatically.
+          <a href="#" onclick="resetSettings(); return false;" style="color:var(--accent-text)">Reset to defaults</a>
+          <span id="settings-saved" style="color:var(--green-text);margin-left:8px"></span>
+        </div>
+
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeSettingsModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Container ─────────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    /* ── State ─────────────────────────────────────────────── */
+    let currentTab = 'textarea';
+    let uploadedUrls = [];
+    let currentBatchId = null;
+    let batchActive = false;        // a batch is running right now
+    let lastBatch = null;           // latest counts of that batch (for the button label)
+    const sentUploads = new Set();  // imported-file links already sent to the running batch
+    let pollInterval = null;
+    let linkItems = []; // { id, url, typeHint, detectedType }
+    let linkMode = 'auto'; // auto | pages | direct
+    let defaultFolderPath = '';
+
+    /* ── Saved settings (stored in SQLite by the server) ──── */
+    let settingsReady = false;      // true once saved settings were loaded; nothing is saved before that
+    let applyingSettings = false;   // true while the page is being filled from saved settings
+    let saveTimer = null;
+    let savedFlashTimer = null;
+
+    function collectSettings() {
+      const o = getDownloadOptions();
+      let folder = document.getElementById('folder-path').value.trim();
+      if (folder === defaultFolderPath) folder = '';   // '' = "use the default folder"
+      return {
+        link_mode: o.link_mode,
+        asset_types: o.asset_types,
+        same_site: o.same_site,
+        embedded_videos: o.embedded_videos,
+        used_only: o.used_only,
+        js_render: o.js_render,
+        video_quality: o.video_quality,
+        folder_path: folder,
+        auto_resume: document.getElementById('opt-auto-resume').checked,
+        max_concurrent: parseInt(document.getElementById('opt-concurrent').value, 10) || 1,
+        ...hostBrowserSettings(),
+      };
+    }
+
+    // Visible window + proxy belong to the server computer; other devices never send them.
+    const PROXY_RE = /^(?:https?|socks4|socks5h?):\/\/\S+$/;
+    function hostBrowserSettings() {
+      if (!isHost) return {};
+      const out = { browser_visible: document.getElementById('opt-browser-visible').checked };
+      const box = document.getElementById('opt-proxy');
+      const v = box.value.trim();
+      const ok = v === '' || PROXY_RE.test(v);
+      box.style.borderColor = ok ? '' : '#dc2626';
+      document.getElementById('proxy-hint').style.color = ok ? '' : '#dc2626';
+      if (ok) out.proxy = v;          // an unfinished address is not sent (it would be rejected)
+      return out;
+    }
+
+    function scheduleSaveSettings() {
+      if (!settingsReady || applyingSettings) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveSettingsNow, 400);   // wait for typing / quick clicks to settle
+    }
+
+    function saveSettingsNow() {
+      if (!settingsReady) return Promise.resolve();
+      clearTimeout(saveTimer);
+      return fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(collectSettings()),
+      })
+        .then(r => r.json())
+        .then(data => {
+          const el = document.getElementById('settings-saved');
+          if (!el) return;
+          el.textContent = data.error ? '' : '✓ Saved';
+          clearTimeout(savedFlashTimer);
+          savedFlashTimer = setTimeout(() => { el.textContent = ''; }, 1500);
+        })
+        .catch(err => console.warn('Could not save settings:', err));
+    }
+
+    function applySettings(st) {
+      applyingSettings = true;
+      try {
+        setLinkMode(st.link_mode);
+        const chips = [...document.querySelectorAll('#asset-chips .chip')];
+        const all = chips.find(c => c.dataset.type === 'all');
+        const others = chips.filter(c => c !== all);
+        others.forEach(c => c.classList.toggle('checked', st.asset_types.includes(c.dataset.type)));
+        all.classList.toggle('checked', others.every(c => c.classList.contains('checked')));
+        chips.forEach(c => c.setAttribute('aria-checked', c.classList.contains('checked')));
+        document.getElementById('opt-same-site').checked = !!st.same_site;
+        document.getElementById('opt-embedded').checked = !!st.embedded_videos;
+        document.getElementById('opt-used-only').checked = st.used_only !== false;
+        document.getElementById('opt-js-render').value = st.js_render || 'auto';
+        document.getElementById('opt-browser-visible').checked = !!st.browser_visible;
+        document.getElementById('opt-proxy').value = st.proxy || '';
+        document.getElementById('opt-auto-resume').checked = st.auto_resume !== false;
+        document.getElementById('opt-concurrent').value = String(st.max_concurrent || 1);
+        document.getElementById('opt-video-quality').value = st.video_quality;
+        document.getElementById('folder-path').value = st.folder_path || defaultFolderPath;
+      } finally {
+        applyingSettings = false;
+      }
+    }
+
+    function resetSettings() {
+      if (!confirm('Reset all options and the destination folder to their defaults?')) return;
+      fetch('/api/settings/reset', { method: 'POST' })
+        .then(r => r.json())
+        .then(st => { applySettings(st); showToast('Options reset to defaults', 'success'); });
+    }
+
+    /* ── Initial Config (Default Destination Folder) ────────── */
+    let isHost = true;      // false when the page is opened from another device
+
+    // People on other devices cannot pick a server folder, stop the server or change
+    // the shared "downloads at a time" limit: hide / lock those controls.
+    function applyRemoteMode(cfg) {
+      ['folder-label', 'folder-row', 'folder-shortcuts', 'btn-stop-server', 'btn-start-server', 'host-browser-block']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+      const conc = document.getElementById('opt-concurrent');
+      if (conc) { conc.disabled = true; conc.title = 'Set by the person running the server'; }
+      serverMax = (cfg && cfg.max_concurrent) || 3;
+      if (!document.getElementById('remote-note')) {
+        const n = document.createElement('div');
+        n.id = 'remote-note';
+        n.className = 'opt-hint';
+        n.style.marginTop = '10px';
+        n.innerHTML = '<b>Files go straight to this device.</b> The server only passes each file on while it downloads: ' +
+          'nothing is stored on the server, and the file lands in the <b>Downloads folder of this device</b> (phone, tablet or computer) ' +
+          'through your browser. Pages and many files are sent as one ZIP. Your browser may ask once to allow several downloads. ' +
+          'Use <b>Save</b> / <b>Retry</b> next to a file at any time; only the history is kept (in SQLite).' +
+          '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;">' +
+          '<input type="checkbox" id="opt-autosave"> Start saving to this device automatically</label>';
+        const row = document.getElementById('folder-label');
+        if (row && row.parentNode) row.parentNode.insertBefore(n, row);
+        const cb = document.getElementById('opt-autosave');
+        if (cb) {
+          cb.checked = autoSaveOn();
+          cb.addEventListener('change', () => {
+            try { localStorage.setItem('bg_autosave', cb.checked ? '1' : '0'); } catch (e) {}
+          });
+        }
+      }
+    }
+
+    /* ── Send files to the person's own device ─────────────────
+       The server streams every file straight from its source into a normal browser download,
+       so the browser saves it in this device's Downloads folder. The page decides WHEN each file
+       is started (a few at a time); the server tells it which files are ready (save_queue). */
+    const autoSaveBatches = new Set();   // batches started in this page: only these start by themselves
+    const started = new Map();           // 'f:12' / 'z:7' -> {t, tries} already sent to the browser
+    let serverMax = 3;
+    let recentTriggers = [];             // start times of downloads the server may not have seen yet
+    const fireQueue = [];
+    let firing = false;
+
+    function autoSaveOn() {
+      try { return localStorage.getItem('bg_autosave') !== '0'; } catch (e) { return true; }
+    }
+
+    function triggerDownload(url) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 2000);
+    }
+
+    // browsers block several automatic downloads fired in the same instant: space them out
+    function drainFireQueue() {
+      if (firing) return;
+      const next = fireQueue.shift();
+      if (!next) return;
+      firing = true;
+      triggerDownload(next);
+      setTimeout(() => { firing = false; drainFireQueue(); }, 500);
+    }
+
+    function driveSaves(data) {
+      if (isHost || !data || !autoSaveOn() || !autoSaveBatches.has(currentBatchId)) return;
+      const now = Date.now();
+      recentTriggers = recentTriggers.filter(t => now - t < 4000);
+      const limit = Math.max(1, data.max_concurrent || serverMax);
+      let active = Math.max(data.streams || 0, recentTriggers.length);
+      const waiting = new Set((data.save_queue || []).map(q => q.k + ':' + q.id));
+      started.forEach((v, key) => { if (!waiting.has(key)) started.delete(key); });   // it moved on
+      (data.save_queue || []).forEach(q => {
+        const key = q.k + ':' + q.id;
+        const seen = started.get(key);
+        if (seen) {
+          // still "pending" long after it was started (browser blocked it / server was busy): once more
+          if (now - seen.t > 45000 && seen.tries < 2 && active < limit && !(data.streams > 0 && q.k === 'z')) {
+            seen.t = now; seen.tries++;
+          } else return;
+        } else if (active >= limit) return;
+        else started.set(key, { t: now, tries: 1 });
+        active++;
+        recentTriggers.push(now);
+        fireQueue.push(q.k === 'z' ? '/api/item/' + q.id + '/zip' : '/api/item/' + q.id + '/save');
+      });
+      drainFireQueue();
+    }
+
+    function initConfig() {
+      const savedReq = fetch('/api/settings').then(r => r.json()).catch(() => null);
+      fetch('/api/config')
+        .then(r => r.json())
+        .then(async data => {
+          if (data && data.is_host === false) { isHost = false; applyRemoteMode(data); }
+          if (data && data.browser_installed === false) document.getElementById('browser-missing-hint').classList.remove('hidden');
+          if (data && data.default_folder) {
+            defaultFolderPath = data.default_folder;
+            const folderInput = document.getElementById('folder-path');
+            if (folderInput) {
+              if (!folderInput.value || folderInput.value.includes('Downloads\\BulkDownloads')) {
+                folderInput.value = defaultFolderPath;
+              }
+              folderInput.placeholder = `Default: ${defaultFolderPath}`;
+            }
+          }
+          const saved = await savedReq;
+          if (saved && !saved.error) {
+            applySettings(saved);     // the user's last options win over the defaults
+            settingsReady = true;
+          }
+        })
+        .catch(err => console.warn('Could not load config:', err));
+    }
+
+    /* ── Real-Time SQLite Stats Loader ─────────────────────── */
+    function loadStats() {
+      fetch('/api/stats')
+        .then(r => r.json())
+        .then(data => {
+          if (data.server_status) {
+            updateServerUI(data.server_status === 'running');
+          }
+          if (data.lifetime) updateHistoryStats(data.lifetime);
+          if (data.active_batch) {
+            currentBatchId = data.active_batch.id;
+            updateStats(data.active_batch);
+            showResults();
+            updateResultsSummary(data.active_batch);
+            updateDownloadButton(data.active_batch);
+            const cancelBtn = document.getElementById('btn-cancel-batch');
+            if (cancelBtn) {
+              cancelBtn.classList.remove('hidden');
+              cancelBtn.disabled = false;
+              cancelBtn.textContent = 'Cancel Download';
+            }
+            if (!pollInterval) {
+              pollInterval = setInterval(pollStatus, 1000);
+            }
+          } else {
+            // Nothing is processing: hide the current-download counters (e.g. after a reload)
+            const statsRow = document.getElementById('stats-row');
+            if (statsRow) statsRow.classList.add('hidden');
+          }
+        })
+        .catch(err => console.warn('Could not load stats:', err));
+    }
+
+    /* Lifetime totals shown at the top of the History page */
+    function updateHistoryStats(t) {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || 0; };
+      set('hist-stat-total', t.total_links);
+      set('hist-stat-success', t.total_success);
+      set('hist-stat-images', t.total_images);
+      set('hist-stat-videos', t.total_videos);
+      set('hist-stat-pages', t.total_pages);
+      set('hist-stat-other', t.total_other);
+      set('hist-stat-failed', t.total_failed);
+    }
+
+    /* ── Server Status Controls ────────────────────────────── */
+    function updateServerUI(isRunning) {
+      const stopBtn = document.getElementById('btn-stop-server');
+      const startBtn = document.getElementById('btn-start-server');
+      if (isRunning) {
+        if (stopBtn) stopBtn.classList.remove('hidden');
+        if (startBtn) startBtn.classList.add('hidden');
+      } else {
+        if (stopBtn) stopBtn.classList.add('hidden');
+        if (startBtn) startBtn.classList.remove('hidden');
+      }
+    }
+
+    function checkServerHealth() {
+      fetch('/api/server/status')
+        .then(r => r.json())
+        .then(data => {
+          updateServerUI(data.status === 'running');
+        })
+        .catch(() => {
+          updateServerUI(false);
+        });
+    }
+
+    function stopServer() {
+      if (!confirm('Are you sure you want to stop the backend server? Active downloads will be halted.')) return;
+      const stopBtn = document.getElementById('btn-stop-server');
+      if (stopBtn) {
+        stopBtn.disabled = true;
+        stopBtn.innerHTML = '<span class="spinner"></span> Stopping...';
+      }
+      fetch('/api/server/stop', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+          updateServerUI(false);
+          showToast('Server stopped. Downloads halted.', 'info');
+          if (stopBtn) {
+            stopBtn.disabled = false;
+            stopBtn.innerHTML = '<span style="color:var(--red);margin-right:4px;">⏹</span> Stop Server';
+          }
+          loadStats();
+        })
+        .catch(() => {
+          updateServerUI(false);
+          showToast('Server stopped.', 'info');
+          if (stopBtn) {
+            stopBtn.disabled = false;
+            stopBtn.innerHTML = '<span style="color:var(--red);margin-right:4px;">⏹</span> Stop Server';
+          }
+        });
+    }
+
+    function startServer() {
+      const startBtn = document.getElementById('btn-start-server');
+      if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.innerHTML = '<span class="spinner"></span> Starting...';
+      }
+      fetch('/api/server/start', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+          updateServerUI(true);
+          showToast('Server started successfully!', 'success');
+          if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<span style="color:var(--green);margin-right:4px;">▶</span> Start Server';
+          }
+          loadStats();
+        })
+        .catch(() => {
+          if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<span style="color:var(--green);margin-right:4px;">▶</span> Start Server';
+          }
+          showToast('Backend process is not running. Please run "python app.py" in terminal.', 'error');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initConfig();
+      loadStats();
+      checkServerHealth();
+      setInterval(checkServerHealth, 5000);
+    });
+
+    function resetToDefaultFolder() {
+      if (defaultFolderPath) {
+        document.getElementById('folder-path').value = defaultFolderPath;
+        scheduleSaveSettings();
+        showToast(`Destination set to default: ${defaultFolderPath}`, 'info');
+      }
+    }
+
+    function cancelCurrentBatch() {
+      if (!currentBatchId) return;
+      if (!confirm('Are you sure you want to cancel the active download?')) return;
+      const btn = document.getElementById('btn-cancel-batch');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Cancelling...';
+      }
+      fetch(`/api/batch/${currentBatchId}/cancel`, { method: 'POST' })
+        .then(r => r.json())
+        .then(() => {
+          showToast('Download cancellation requested', 'info');
+        })
+        .catch(err => showToast('Error cancelling batch: ' + err, 'error'));
+    }
+
+    /* ── Download options ──────────────────────────────────── */
+    const LINK_MODE_HINTS = {
+      auto: 'Image and video links are downloaded directly. Anything else (like https://example.com) is opened as a web page and scanned for files.',
+      pages: 'Every link is opened as a web page and scanned. A link that turns out to be a file is just downloaded as it is.',
+      direct: 'Each link is downloaded exactly as given. Nothing is scanned — use this only for links that point straight to a file.',
+    };
+
+    function setLinkMode(mode) {
+      linkMode = mode;
+      document.querySelectorAll('#link-mode-group button').forEach(b =>
+        b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('link-mode-hint').textContent = LINK_MODE_HINTS[mode];
+      document.getElementById('page-options').classList.toggle('opts-disabled', mode === 'direct');
+      renderLinkList();
+      scheduleSaveSettings();
+    }
+
+    function toggleAssetChip(chip) {
+      const chips = [...document.querySelectorAll('#asset-chips .chip')];
+      const all = chips.find(c => c.dataset.type === 'all');
+      const others = chips.filter(c => c !== all);
+      if (chip === all) {
+        const on = !all.classList.contains('checked');
+        chips.forEach(c => c.classList.toggle('checked', on));
+      } else {
+        chip.classList.toggle('checked');
+        all.classList.toggle('checked', others.every(c => c.classList.contains('checked')));
+      }
+      chips.forEach(c => c.setAttribute('aria-checked', c.classList.contains('checked')));
+      scheduleSaveSettings();
+    }
+
+    function getSelectedAssetTypes() {
+      return [...document.querySelectorAll('#asset-chips .chip.checked')]
+        .map(c => c.dataset.type).filter(t => t !== 'all');
+    }
+
+    function getDownloadOptions() {
+      return {
+        link_mode: linkMode,
+        asset_types: getSelectedAssetTypes(),
+        same_site: document.getElementById('opt-same-site').checked,
+        embedded_videos: document.getElementById('opt-embedded').checked,
+        used_only: document.getElementById('opt-used-only').checked,
+        js_render: document.getElementById('opt-js-render').value,
+        video_quality: document.getElementById('opt-video-quality').value,
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const chipRow = document.getElementById('asset-chips');
+      chipRow.addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (chip) toggleAssetChip(chip);
+      });
+      chipRow.addEventListener('keydown', e => {
+        const chip = e.target.closest('.chip');
+        if (chip && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleAssetChip(chip); }
+      });
+      setLinkMode('auto');
+      ['opt-same-site', 'opt-used-only', 'opt-js-render', 'opt-browser-visible', 'opt-proxy', 'opt-embedded', 'opt-auto-resume', 'opt-concurrent', 'opt-video-quality', 'folder-path'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('change', scheduleSaveSettings);
+        el.addEventListener('input', scheduleSaveSettings);
+      });
+    });
+
+    /* ── Download Settings modal ───────────────────────────── */
+    function openSettingsModal() {
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      saveSettingsNow();   // make sure nothing typed in the folder box is lost
+    }
+
+    document.addEventListener('keydown', e => {
+      const m = document.getElementById('settings-modal');
+      if (e.key === 'Escape' && m && !m.classList.contains('hidden')) closeSettingsModal();
+    });
+
+    /* ── Navigation ────────────────────────────────────────── */
+    function showSection(name) {
+      document.getElementById('section-download').classList.toggle('hidden', name !== 'download');
+      document.getElementById('section-history').classList.toggle('hidden', name !== 'history');
+      // document.getElementById('nav-download').classList.toggle('active', name === 'download');
+      document.getElementById('nav-history').classList.toggle('active', name === 'history');
+      if (name === 'history') { historyPage = 1; loadHistory(); loadStats(); }
+    }
+
+    /* ── Tabs ──────────────────────────────────────────────── */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-textarea').classList.toggle('active', tab === 'textarea');
+      document.getElementById('tab-excel').classList.toggle('active', tab === 'excel');
+      document.getElementById('tab-content-textarea').classList.toggle('hidden', tab !== 'textarea');
+      document.getElementById('tab-content-excel').classList.toggle('hidden', tab !== 'excel');
+    }
+
+    /* ── Link Management ───────────────────────────────────── */
+    let linkIdCounter = 0;
+
+    function addLinkFromInput() {
+      const input = document.getElementById('single-link-input');
+      const url = input.value.trim();
+      if (!url) return;
+      if (!url.startsWith('http')) { showToast('Please enter a valid URL starting with http/https', 'error'); return; }
+      addLinkItem(url);
+      input.value = '';
+      input.focus();
+    }
+
+    // Allow Enter key to add link
+    document.addEventListener('DOMContentLoaded', () => {
+      const singleInput = document.getElementById('single-link-input');
+      if (singleInput) {
+        singleInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); addLinkFromInput(); }
+        });
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const ta = document.getElementById('bulk-links-input');
+      if (ta) ta.addEventListener('input', refreshStartButton);
+    });
+
+    function addBulkLinks() {
+      const textarea = document.getElementById('bulk-links-input');
+      const val = textarea.value.trim();
+      if (!val) return;
+      const lines = val.split('\n').map(l => l.trim()).filter(l => l.startsWith('http'));
+      if (!lines.length) { showToast('No valid URLs found', 'error'); return; }
+      lines.forEach(url => addLinkItem(url));
+      textarea.value = '';
+      showToast(`Added ${lines.length} URL${lines.length !== 1 ? 's' : ''}`, 'success');
+    }
+
+    function addLinkItem(url) {
+      // Check for duplicates
+      if (linkItems.some(item => item.url === url)) {
+        showToast('This URL is already in the list', 'error');
+        return;
+      }
+      linkIdCounter++;
+      const detected = detectTypeFromUrl(url);
+      linkItems.push({ id: linkIdCounter, url: url, typeHint: 'auto', detectedType: detected });
+      renderLinkList();
+    }
+
+    function removeLinkItem(id) {
+      linkItems = linkItems.filter(item => item.id !== id);
+      renderLinkList();
+    }
+
+    // Remove every link of the list at once. Links already sent to a running download are
+    // in its queue: they stay (use "Cancel Download" to stop those).
+    function clearLinkList() {
+      const n = linkItems.filter(i => !i.sent).length;
+      if (!n) {
+        showToast('These links are already downloading. Use "Cancel Download" to stop them.', 'info');
+        return;
+      }
+      if (n > 1 && !confirm(`Remove ${n === linkItems.length ? 'all ' : ''}${n} links from the list?`)) return;
+      linkItems = linkItems.filter(i => i.sent);
+      renderLinkList();
+      showToast(`Removed ${n} link${n !== 1 ? 's' : ''}`, 'success');
+    }
+
+    function setLinkType(id, typeHint) {
+      const item = linkItems.find(i => i.id === id);
+      if (item) {
+        item.typeHint = typeHint;
+        renderLinkList();
+      }
+    }
+
+    function detectTypeFromUrl(url) {
+      const imageExts = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.ico', '.tiff', '.tif', '.avif', '.heic', '.heif'];
+      const videoExts = ['.mp4', '.webm', '.mkv', '.avi', '.mov', '.wmv', '.flv', '.m4v', '.mpg', '.mpeg', '.3gp'];
+      const videoHosts = ['youtube.com', 'youtu.be', 'vimeo.com', 'dailymotion.com', 'tiktok.com', 'twitter.com', 'x.com', 'instagram.com', 'facebook.com', 'reddit.com', 'twitch.tv', 'bilibili.com'];
+
+      const lowerUrl = url.toLowerCase();
+      const path = new URL(url, 'http://x').pathname.toLowerCase();
+      const ext = path.substring(path.lastIndexOf('.'));
+
+      const fileExts = ['.css', '.js', '.mjs', '.pdf', '.zip', '.rar', '.7z', '.doc', '.docx', '.xls', '.xlsx',
+        '.ppt', '.pptx', '.csv', '.txt', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.mp3', '.m4a', '.wav', '.ogg'];
+
+      if (imageExts.includes(ext)) return 'image';
+      if (videoExts.includes(ext)) return 'video';
+      const host = new URL(url, 'http://x').hostname.replace(/^www\./, '');
+      if (videoHosts.some(h => host === h || host.endsWith('.' + h))) return 'video';
+      if (fileExts.includes(ext)) return 'file';
+      return 'page';
+    }
+
+    // What will actually happen to this link (per-link choice wins over the global mode)
+    function effectiveType(item) {
+      if (item.typeHint === 'page' || item.typeHint === 'image' || item.typeHint === 'video' || item.typeHint === 'audio') return item.typeHint;
+      if (item.detectedType === 'page' && linkMode === 'direct') return 'file';
+      return item.detectedType;
+    }
+
+    function renderLinkList() {
+      const list = document.getElementById('link-list');
+      const empty = document.getElementById('link-list-empty');
+      const countNum = document.getElementById('link-count-num');
+      const breakdown = document.getElementById('link-count-breakdown');
+
+      countNum.textContent = linkItems.length;
+
+      // "Clear all" is offered while there are links that are not downloading yet
+      const clearBtn = document.getElementById('btn-clear-links');
+      if (clearBtn) {
+        clearBtn.style.display = linkItems.some(i => !i.sent) ? '' : 'none';
+        clearBtn.textContent = linkItems.some(i => i.sent) ? 'Clear new links' : 'Clear all';
+      }
+
+      const images = linkItems.filter(i => effectiveType(i) === 'image').length;
+      const videos = linkItems.filter(i => effectiveType(i) === 'video').length;
+      const audios = linkItems.filter(i => effectiveType(i) === 'audio').length;
+      const pages = linkItems.filter(i => effectiveType(i) === 'page').length;
+      const files = linkItems.filter(i => effectiveType(i) === 'file').length;
+      const parts = [];
+      if (pages) parts.push(`${pages} page${pages !== 1 ? 's' : ''} to scan`);
+      if (images) parts.push(`${images} image${images !== 1 ? 's' : ''}`);
+      if (videos) parts.push(`${videos} video${videos !== 1 ? 's' : ''}`);
+      if (audios) parts.push(`${audios} audio`);
+      if (files) parts.push(`${files} other file${files !== 1 ? 's' : ''}`);
+      breakdown.textContent = parts.join(', ');
+
+      if (linkItems.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        refreshStartButton();
+        return;
+      }
+
+      empty.style.display = 'none';
+      let html = '';
+      linkItems.forEach((item, idx) => {
+        const t = effectiveType(item);
+        const icon = t === 'image' ? '🖼' : t === 'video' ? '🎬' : t === 'audio' ? '🎵' : t === 'page' ? '🌐' : '🔗';
+        const urlClass = t === 'image' ? 'detected-image' : (t === 'video' || t === 'audio') ? 'detected-video' : '';
+        const badgeClass = t === 'image' ? 'badge-image' : (t === 'video' || t === 'audio') ? 'badge-video' : t === 'page' ? 'badge-page' : 'badge-auto';
+        const badgeLabel = t === 'image' ? 'IMG' : t === 'video' ? 'VID' : t === 'audio' ? 'AUD' : t === 'page' ? 'PAGE' : 'FILE';
+
+        html += `
+        <div class="link-row ${item.sent ? 'sent' : ''}">
+          <span class="link-row-number">${idx + 1}</span>
+          <span class="link-row-icon">${icon}</span>
+          <span class="link-row-url ${urlClass}" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</span>
+          ${item.sent ? '<span class="queued-tag">In queue</span>' : ''}
+          <span class="detected-badge ${badgeClass}">${badgeLabel}</span>
+          <select class="link-type-select" ${item.sent ? 'disabled' : ''} onchange="setLinkType(${item.id}, this.value)" title="How should this URL be downloaded?">
+            <option value="auto" ${item.typeHint === 'auto' ? 'selected' : ''}>Auto</option>
+            <option value="page" ${item.typeHint === 'page' ? 'selected' : ''}>Web page</option>
+            <option value="image" ${item.typeHint === 'image' ? 'selected' : ''}>Image</option>
+            <option value="video" ${item.typeHint === 'video' ? 'selected' : ''}>Video</option>
+            <option value="audio" ${item.typeHint === 'audio' ? 'selected' : ''}>Audio</option>
+          </select>
+          <button class="link-row-remove" onclick="removeLinkItem(${item.id})" title="Remove">✕</button>
+        </div>`;
+      });
+      list.innerHTML = html;
+      refreshStartButton();
+    }
+
+    function countLinks() {
+      // Legacy — now handled by renderLinkList
+      renderLinkList();
+    }
+
+    /* ── File Upload ───────────────────────────────────────── */
+    const uploadZone = document.getElementById('upload-zone');
+
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) processFile(file);
+    });
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (file) processFile(file);
+    }
+
+    function processFile(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      fetch('/api/import-excel', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { showToast(data.error, 'error'); return; }
+          uploadedUrls = data.urls;
+          document.getElementById('preview-filename').textContent = file.name;
+          document.getElementById('preview-count').textContent = `${data.count} URLs found`;
+          document.getElementById('upload-preview').classList.add('show');
+          renderExcelPreview();
+          showToast(`Imported ${data.count} URLs from ${file.name}`, 'success');
+        })
+        .catch(err => showToast('Failed to parse file: ' + err, 'error'));
+    }
+
+    function renderExcelPreview() {
+      const list = document.getElementById('excel-link-list');
+      const more = document.getElementById('excel-link-more');
+      const SHOW = 50;
+      list.innerHTML = uploadedUrls.slice(0, SHOW).map((url, i) => {
+        const item = { typeHint: 'auto', detectedType: detectTypeFromUrl(url) };
+        const t = effectiveType(item);
+        const badgeClass = t === 'image' ? 'badge-image' : (t === 'video' || t === 'audio') ? 'badge-video' : t === 'page' ? 'badge-page' : 'badge-auto';
+        const badgeLabel = t === 'image' ? 'IMG' : t === 'video' ? 'VID' : t === 'audio' ? 'AUD' : t === 'page' ? 'PAGE' : 'FILE';
+        return `<div class="link-row"><span class="link-row-number">${i + 1}</span>
+          <span class="link-row-url" title="${escapeHtml(url)}">${escapeHtml(url)}</span>
+          <span class="detected-badge ${badgeClass}">${badgeLabel}</span></div>`;
+      }).join('');
+      more.textContent = uploadedUrls.length > SHOW ? `…and ${uploadedUrls.length - SHOW} more` : '';
+    }
+
+    function clearFile() {
+      uploadedUrls = [];
+      document.getElementById('excel-link-list').innerHTML = '';
+      document.getElementById('excel-link-more').textContent = '';
+      document.getElementById('file-input').value = '';
+      document.getElementById('upload-preview').classList.remove('show');
+    }
+
+    /* ── Folder helpers ────────────────────────────────────── */
+    function getUserPath(folderName) {
+      // Detect OS and build a plausible default path
+      const isWindows = navigator.userAgent.indexOf('Windows') !== -1;
+      if (isWindows) {
+        // Try to detect the real username from the browser's user agent or other hints
+        // Browsers don't expose the username directly, so we try common patterns
+        let username = 'testu'; // default fallback
+
+        // Try to get username from the last saved path
+        const lastPath = localStorage.getItem('lastFolderPath') || '';
+        if (lastPath) {
+          // Extract username from path like C:\Users\USERNAME\...
+          const match = lastPath.match(/^[A-Z]:\\Users\\([^\\]+)/i);
+          if (match) username = match[1];
+        }
+
+        return `C:\\Users\\${username}\\${folderName}`;
+      }
+      return `/home/user/${folderName}`;
+    }
+
+    function setFolder(path) {
+      document.getElementById('folder-path').value = path;
+      document.getElementById('folder-path').focus();
+      scheduleSaveSettings();
+      // Move cursor to end
+      const el = document.getElementById('folder-path');
+      const len = el.value.length;
+      el.setSelectionRange(len, len);
+    }
+
+    /* ── Folder Browse ─────────────────────────────────────── */
+    function browseFolder() {
+      // Strategy: Use showDirectoryPicker to let user pick a folder,
+      // then combine the picked folder name with the known base path
+      // to build a full path like C:\Users\testu\Downloads\PickedFolder
+
+      if ('showDirectoryPicker' in window) {
+        window.showDirectoryPicker({ mode: 'readwrite' })
+          .then(handle => {
+            const pickedName = handle.name;
+            // Get the base path (parent directory) from localStorage or use default
+            const lastPath = localStorage.getItem('lastFolderPath') || '';
+            let basePath;
+
+            if (lastPath) {
+              // Use the directory of the last saved path as the base
+              // e.g., "C:\Users\testu\Downloads\OldFolder" -> "C:\Users\testu\Downloads"
+              const sep = lastPath.includes('\\') ? '\\' : '/';
+              const parts = lastPath.split(sep);
+              parts.pop();
+              basePath = parts.join(sep);
+            } else {
+              basePath = 'C:\\Users\\testu';
+            }
+
+            const fullPath = `${basePath}\\${pickedName}`;
+            document.getElementById('folder-path').value = fullPath;
+            scheduleSaveSettings();
+            showToast(`Selected "${pickedName}" — verify the path is correct`, 'success');
+          })
+          .catch(err => {
+            if (err.name !== 'AbortError') {
+              promptForFolderPath();
+            }
+          });
+        return;
+      }
+
+      // Fallback for browsers without showDirectoryPicker
+      promptForFolderPath();
+    }
+
+    function promptForFolderPath() {
+      const lastPath = localStorage.getItem('lastFolderPath') || 'C:\\Users\\testu\\Downloads';
+      const path = prompt(
+        'Enter the full destination folder path:\n\nExample: C:\\Users\\testu\\Downloads\\MyFolder\n\nTip: Open File Explorer, navigate to your folder, and copy the path from the address bar.',
+        lastPath
+      );
+      if (path) {
+        document.getElementById('folder-path').value = path.trim();
+        scheduleSaveSettings();
+      }
+    }
+
+    /* ── Drag and Drop folder detection ────────────────────── */
+    // Allow user to drag a file from the target folder to auto-fill the path
+    document.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+
+    document.addEventListener('drop', function (e) {
+      e.preventDefault();
+      if (e.dataTransfer.files.length > 0) {
+        const file = e.dataTransfer.files[0];
+        let folderPath = '';
+
+        // Try to get the full path from the file
+        if (file.path) {
+          // file.path is available in some browsers (Electron, older Chrome)
+          const parts = file.path.split('/');
+          parts.pop(); // Remove filename
+          folderPath = parts.join('/');
+          // Convert /C:/ style to C:\ style for Windows
+          if (folderPath.match(/^\/[A-Za-z]:/)) {
+            folderPath = folderPath.substring(1).replace(/\//g, '\\');
+          }
+        } else if (file.webkitRelativePath) {
+          // webkitRelativePath gives "folderName/subfolder/file.ext"
+          const relativePath = file.webkitRelativePath;
+          const parts = relativePath.split('/');
+          parts.pop(); // Remove filename
+          // We only get relative path, not full path
+          // Use as a hint
+          folderPath = parts.join('\\');
+        }
+
+        if (folderPath) {
+          document.getElementById('folder-path').value = folderPath;
+          scheduleSaveSettings();
+          showToast(`Path set to: ${folderPath}`, 'success');
+        } else {
+          // Can't determine path — show prompt
+          showToast('Could not detect full path. Please type it manually.', 'error');
+          promptForFolderPath();
+        }
+      }
+    });
+
+    /* ── Start Download ────────────────────────────────────── */
+    function startDownload() {
+      // Process any pending text in the bulk textarea first
+      addBulkLinks();
+
+      // While a batch is running, only links that are not in its queue yet are sent
+      const joining = batchActive && !!currentBatchId;
+      let items = [];
+      if (currentTab === 'textarea') {
+        items = linkItems.filter(item => !(joining && item.sent))
+                         .map(item => ({ url: item.url, type_hint: item.typeHint }));
+      } else {
+        items = uploadedUrls.filter(url => !(joining && sentUploads.has(url)))
+                            .map(url => ({ url: url, type_hint: 'auto' }));
+      }
+
+      if (!items.length) { showToast('Please add at least one URL', 'error'); return; }
+
+      // Destination folder is optional: fallback to defaultFolderPath
+      let folder = document.getElementById('folder-path').value.trim();
+      if (!folder) {
+        folder = defaultFolderPath || '';
+        if (folder) document.getElementById('folder-path').value = folder;
+      }
+
+      const options = getDownloadOptions();
+      if (linkMode !== 'direct' && options.asset_types.length === 0) {
+        showToast('Select at least one file type to download from pages', 'error');
+        openSettingsModal();
+        return;
+      }
+
+      if (folder) localStorage.setItem('lastFolderPath', folder);
+      saveSettingsNow();
+
+      const btn = document.getElementById('btn-download');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> ' + (joining ? 'Adding to queue...' : 'Starting...');
+      btn.dataset.shown = '';
+
+      // Show cancel button in Live Results header
+      const cancelBtn = document.getElementById('btn-cancel-batch');
+      if (cancelBtn) {
+        cancelBtn.classList.remove('hidden');
+        cancelBtn.disabled = false;
+        cancelBtn.textContent = 'Cancel Download';
+      }
+
+      fetch('/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items, folder_path: folder, options, batch_id: joining ? currentBatchId : undefined }),
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            showToast(data.error, 'error');
+            if (joining) { refreshStartButton(); return; }
+            btn.disabled = false;
+            btn.innerHTML = originalBtnHtml;
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            return;
+          }
+          if (data.queued) {
+            // joined the running batch: same Live Results, the new links wait at the end of the queue
+            markSubmitted(items);
+            let msg = `Added ${data.added} link${data.added !== 1 ? 's' : ''} to the queue`;
+            if (data.skipped) msg += ` (${data.skipped} already in this download)`;
+            showToast(msg, 'success');
+            if (data.batch_id) autoSaveBatches.add(data.batch_id);
+            refreshStartButton();
+            return;
+          }
+          if (joining) {
+            // the previous batch had just finished: its links are done, this starts a new batch
+            linkItems = linkItems.filter(i => !i.sent);
+            sentUploads.clear();
+          }
+          currentBatchId = data.batch_id;
+          autoSaveBatches.add(currentBatchId);
+          batchActive = true;
+          if (data.folder_path && !folder) {
+            document.getElementById('folder-path').value = data.folder_path;
+          }
+          showToast('Started processing ' + data.total + ' link' + (data.total !== 1 ? 's' : ''), 'success');
+          setDownloadButtonBusy('Downloading… 0 / ' + data.total);
+          updateStats({ total_links: data.total, status: 'pending' });   // zeroed counters for this batch
+          showResults();
+          markSubmitted(items);
+          if (!pollInterval) pollInterval = setInterval(pollStatus, 1000);
+        })
+        .catch(err => {
+          showToast('Error: ' + err, 'error');
+          if (joining) { refreshStartButton(); return; }
+          btn.disabled = false;
+          btn.innerHTML = originalBtnHtml;
+          if (cancelBtn) cancelBtn.classList.add('hidden');
+        });
+    }
+
+    /* ── Queue helpers: links added while a download is running ───────── */
+    function markSubmitted(items) {
+      const urls = new Set(items.map(i => i.url));
+      linkItems.forEach(i => { if (urls.has(i.url)) i.sent = true; });
+      if (currentTab !== 'textarea') items.forEach(i => sentUploads.add(i.url));
+      renderLinkList();
+    }
+
+    function unsentCount() {
+      let n = 0;
+      if (currentTab === 'textarea') {
+        n = linkItems.filter(i => !i.sent).length;
+        const ta = document.getElementById('bulk-links-input');
+        if (ta) {
+          const typed = ta.value.split('\n').map(l => l.trim()).filter(l => l.startsWith('http'));
+          n += typed.filter(u => !linkItems.some(i => i.url === u)).length;
+        }
+      } else {
+        n = uploadedUrls.filter(u => !sentUploads.has(u)).length;
+      }
+      return n;
+    }
+
+    function setStartButton(html, disabled) {
+      const btn = document.getElementById('btn-download');
+      if (btn.dataset.shown !== html) { btn.innerHTML = html; btn.dataset.shown = html; }
+      btn.disabled = disabled;
+    }
+
+    // While a batch runs: "Add N links to queue" when there are new links, otherwise the progress label
+    function refreshStartButton() {
+      if (!batchActive) return;
+      const n = unsentCount();
+      if (n > 0) {
+        setStartButton('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add ' +
+                       n + ' link' + (n !== 1 ? 's' : '') + ' to queue', false);
+      } else if (lastBatch) {
+        const b = lastBatch;
+        const done = (b.total_success || 0) + (b.total_failed || 0);
+        const total = b.total_links || 0;
+        const onlyWaiting = (b.waiting || 0) > 0 && !(b.downloading || 0);
+        const label = onlyWaiting ? 'Waiting for network…' : 'Downloading…';
+        setStartButton('<span class="spinner"></span> ' + label + (total ? ` ${done} / ${total}` : ''), true);
+      }
+    }
+
+    // Start Download button while a batch runs: shows real progress instead of "Starting..."
+    function setDownloadButtonBusy(text) {
+      const btn = document.getElementById('btn-download');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> ' + text;
+      btn.dataset.shown = btn.innerHTML;
+    }
+
+    function updateDownloadButton(b) {
+      if (!b || b.status === 'completed' || b.status === 'cancelled') return;
+      batchActive = true;
+      lastBatch = b;
+      refreshStartButton();
+    }
+
+    const originalBtnHtml = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Start Download';
+
+
+    /* ── Poll Status ───────────────────────────────────────── */
+    function pollStatus() {
+      if (!currentBatchId) return;
+      fetch(`/api/batch/${currentBatchId}/status`)
+        .then(r => r.json())
+        .then(data => {
+          updateStats(data.batch);
+          updateResultsSummary(data.batch);
+          updateResultsTable(data.items, data.total_items);
+          driveSaves(data);
+          updateDownloadButton(data.batch);
+          const zipBtn = document.getElementById('btn-zip-batch');
+          if (zipBtn) {
+            zipBtn.classList.toggle('hidden', isHost ? (!(data.batch.total_success > 0) || !!data.batch.files_deleted) : !(data.batch.total_links > 0));
+            zipBtn.href = `/api/batch/${currentBatchId}/zip`;
+          }
+
+          if (data.batch.status === 'completed' || data.batch.status === 'cancelled') {
+            clearInterval(pollInterval);
+            pollInterval = null;
+            batchActive = false;
+            lastBatch = null;
+            const btn = document.getElementById('btn-download');
+            btn.disabled = false;
+            btn.innerHTML = originalBtnHtml;
+            btn.dataset.shown = '';
+            const cancelBtn = document.getElementById('btn-cancel-batch');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+
+            const isCancelled = data.batch.status === 'cancelled';
+            document.getElementById('live-status-badge').textContent = isCancelled ? 'Cancelled' : 'Completed';
+            document.getElementById('live-status-badge').className = `badge ${isCancelled ? 'badge-error' : 'badge-success'}`;
+            showToast(isCancelled ? 'Download batch cancelled' : 'Download batch completed!', isCancelled ? 'error' : 'success');
+
+            if (!isCancelled) {
+              // Remove the links that were downloaded; links added meanwhile and not sent yet stay
+              linkItems = linkItems.filter(i => !i.sent);
+            } else {
+              linkItems.forEach(i => { delete i.sent; });
+            }
+            sentUploads.clear();
+            renderLinkList();
+
+            // Smoothly hide top progress bar after a moment
+            setTimeout(() => {
+              const topWrap = document.getElementById('top-progress-wrap');
+              if (topWrap) topWrap.classList.add('hidden');
+            }, 1800);
+          }
+        });
+    }
+
+    /* ── Manual resume of interrupted files ────────────────── */
+    // Page shows a running batch again (after a Resume)
+    function enterRunningState() {
+      const badge = document.getElementById('live-status-badge');
+      badge.textContent = 'Downloading...';
+      badge.className = 'badge badge-info';
+      const cancelBtn = document.getElementById('btn-cancel-batch');
+      if (cancelBtn) { cancelBtn.classList.remove('hidden'); cancelBtn.disabled = false; cancelBtn.textContent = 'Cancel Download'; }
+      document.getElementById('btn-resume-failed').classList.add('hidden');
+      batchActive = true;
+      setDownloadButtonBusy('Downloading…');
+      if (!pollInterval) pollInterval = setInterval(pollStatus, 1000);
+    }
+
+    function resumeFailed() {
+      if (!currentBatchId) return;
+      fetch(`/api/batch/${currentBatchId}/resume`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { showToast(data.error, 'error'); return; }
+          showToast(`Resuming ${data.resumed} file${data.resumed !== 1 ? 's' : ''}…`, 'success');
+          enterRunningState();
+        })
+        .catch(err => showToast('Error: ' + err, 'error'));
+    }
+
+    /* ── Update Stats ──────────────────────────────────────── */
+    function updateStats(batch) {
+      const statsRow = document.getElementById('stats-row');
+      if (statsRow) statsRow.classList.remove('hidden');
+      document.getElementById('stat-total').textContent = batch.total_links || 0;
+      document.getElementById('stat-success').textContent = batch.total_success || 0;
+      document.getElementById('stat-images').textContent = batch.total_images || 0;
+      document.getElementById('stat-videos').textContent = batch.total_videos || 0;
+      const pagesEl = document.getElementById('stat-pages');
+      if (pagesEl) pagesEl.textContent = batch.total_pages || 0;
+      document.getElementById('stat-other').textContent = batch.total_other || 0;
+      document.getElementById('stat-failed').textContent = batch.total_failed || 0;
+
+      const total = batch.total_links || 1;
+      const done = (batch.total_success || 0) + (batch.total_failed || 0);
+      const pct = Math.min(100, Math.round((done / total) * 100));
+
+      // Live progress bar in black color fixed on top
+      const topWrap = document.getElementById('top-progress-wrap');
+      const topBar = document.getElementById('top-progress-bar');
+      if (topWrap && topBar) {
+        if (batch.status === 'downloading' || (pct > 0 && pct < 100)) {
+          topWrap.classList.remove('hidden');
+          topBar.style.width = `${pct}%`;
+        } else if (pct === 100) {
+          topBar.style.width = '100%';
+        }
+      }
+    }
+
+    /* ── Show Results ──────────────────────────────────────── */
+    function showResults() {
+      document.getElementById('results-card').classList.remove('hidden');
+      document.getElementById('results-body').innerHTML = '';
+      rowCache.clear();
+      updateResultsSummary({});
+      document.getElementById('live-status-badge').textContent = 'Downloading...';
+      document.getElementById('live-status-badge').className = 'badge badge-info';
+    }
+
+    /* ── Update Results Table ──────────────────────────────── */
+    const TYPE_ICONS = {
+      image: '🖼', video: '🎬', audio: '🎵', html: '🌐', page: '🌐',
+      css: '🎨', js: '⚙️', font: '🔤', document: '📄',
+    };
+
+    function updateResultsSummary(b) {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || 0; };
+      set('sum-downloading', b.downloading);
+      set('sum-pending', b.pending);
+      set('sum-waiting', b.waiting);
+      set('sum-paused', b.paused);
+      const banner = document.getElementById('net-banner');
+      if (banner) {
+        banner.classList.toggle('hidden', !(b.waiting > 0));
+        document.getElementById('net-banner-count').textContent = b.waiting || 0;
+      }
+      // Manual Resume: only for a finished batch that still has interrupted files
+      const rb = document.getElementById('btn-resume-failed');
+      if (rb) {
+        const finished = b.status === 'completed' || b.status === 'cancelled';
+        rb.classList.toggle('hidden', !(finished && b.resumable > 0));
+        rb.textContent = `Resume all (${b.resumable || 0})`;
+      }
+      set('sum-completed', b.total_success);
+      set('sum-failed', b.total_failed);
+      set('sum-total', b.total_links);
+    }
+
+    // "obtained / total" text and a coloured bar for one file
+    function sizeCell(item) {
+      const st = item.status;
+      let done = item.bytes_done || 0, total = item.bytes_total || 0;
+      let cls = 'pbar-blue', pct = 0, text = '—';
+
+      if (st === 'completed') {
+        const sz = item.file_size || total || done;
+        cls = 'pbar-green'; pct = 100;
+        if (sz) text = `${formatSize(sz)} / ${formatSize(sz)}`;
+      } else if (st === 'failed') {
+        cls = 'pbar-red';
+        pct = total > 0 ? Math.min(100, done / total * 100) : 100;
+        if (done || total) text = `${formatSize(done)} / ${total ? formatSize(total) : '?'}`;
+      } else if (st === 'paused' || st === 'stopped') {
+        cls = 'pbar-gray';
+        pct = total > 0 ? Math.min(100, done / total * 100) : 0;
+        if (done || total) text = `${formatSize(done)} / ${total ? formatSize(total) : '?'}`;
+      } else if (st === 'waiting') {
+        cls = 'pbar-amber';
+        pct = total > 0 ? Math.min(100, done / total * 100) : (done ? 50 : 0);
+        text = `${formatSize(done)} / ${total ? formatSize(total) : '?'}`;
+      } else if (st === 'downloading') {
+        if (total > 0) pct = Math.min(100, done / total * 100);
+        else cls = 'pbar-indeterminate';
+        text = `${formatSize(done)} / ${total ? formatSize(total) : '?'}`;
+        const sp = item.speed_bps || 0;
+        text += ` · <span class="speed-text">${sp > 0 ? formatSpeed(sp) : 'starting…'}</span>`;
+        // time left = what is still missing / current speed (only once both are known)
+        if (sp > 0 && total > done) text += ` · <span class="eta-text">${formatEta((total - done) / sp)}</span>`;
+      }
+      return `<div class="size-text">${text}</div>
+        <div class="pbar ${cls}"><span style="width:${pct.toFixed(1)}%"></span></div>`;
+    }
+
+    // Buttons for one row, depending on what the file is doing
+    // a page that is still being scanned has nothing to start / pause
+    function isScanning(item) {
+      return (item.file_type === 'page' || item.file_type === 'html') && !item.bytes_total && !item.bytes_done;
+    }
+
+    function statusBadge(item, cls) {
+      if (!isHost) {      // files that go to this device: a click on "pending" saves it now
+        if (item.status === 'pending' && ['direct', 'video', 'asset'].includes(item.route))
+          return `<button type="button" class="badge ${cls} badge-toggle" data-act="start" data-id="${item.id}" title="Click to save this file to your device now">${item.status}</button>`;
+        return `<span class="badge ${cls}">${item.status}</span>`;
+      }
+      // "pending" -> click starts the file now; "downloading" -> click sends it back to pending
+      if (item.status === 'pending')
+        return `<button type="button" class="badge ${cls} badge-toggle" data-act="start" data-id="${item.id}" title="Click to start this download now">${item.status}</button>`;
+      if (item.status === 'downloading' && !isScanning(item))
+        return `<button type="button" class="badge ${cls} badge-toggle" data-act="queue" data-id="${item.id}" title="Click to send this download back to pending">${item.status}</button>`;
+      return `<span class="badge ${cls}">${item.status}</span>`;
+    }
+
+    // Row buttons for files that go straight to this device
+    function deviceButtons(item) {
+      const st = item.status, r = item.route;
+      const btn = (act, label, cls) =>
+        `<button class="btn-act ${cls}" data-act="${act}" data-id="${item.id}">${label}</button>`;
+      const save = (label, tip) =>
+        `<a class="btn-act act-resume" href="/api/item/${item.id}/save" download data-save="1" title="${tip}">${label}</a>`;
+      if (r === 'page') {
+        const c = item.children;
+        if (st !== 'completed' || !c || !c.total) return '';
+        return `<a class="btn-act act-resume" href="/api/item/${item.id}/zip" download data-save="1" title="Send the files found in this page to your device as one ZIP">⬇ ${c.pending > 0 ? 'ZIP (' + c.pending + ')' : 'ZIP again'}</a>`;
+      }
+      if (r === 'playlist') return '';
+      if (st === 'downloading' || st === 'waiting') return r === 'asset' ? '' : btn('stop', '⏹ Stop', 'act-stop');
+      if (st === 'pending') return r === 'asset' ? '' : save('⬇ Save', 'Save this file to your device now') + btn('stop', '⏹ Skip', 'act-stop');
+      if (st === 'failed' || st === 'stopped') return save('↻ Retry', 'Fetch this file again and save it to your device');
+      if (st === 'completed') return save('⬇ Save again', 'Save this file to your device again');
+      return '';
+    }
+
+    function actionButtons(item) {
+      if (!isHost) return deviceButtons(item);
+      const st = item.status;
+      const btn = (act, label, cls) =>
+        `<button class="btn-act ${cls}" data-act="${act}" data-id="${item.id}">${label}</button>`;
+      // a page that is still being scanned has nothing to pause
+      const isScan = (item.file_type === 'page' || item.file_type === 'html') && !item.bytes_total && !item.bytes_done;
+      if (st === 'downloading' || st === 'waiting' || st === 'pending') {
+        if (isScan && st !== 'pending') return '';
+        return btn('pause', '⏸ Pause', 'act-pause') + btn('stop', '⏹ Stop', 'act-stop');
+      }
+      if (st === 'paused') return btn('resume', '▶ Resume', 'act-resume') + btn('stop', '⏹ Stop', 'act-stop');
+      if (st === 'failed' && item.resume_info) return btn('resume', '▶ Resume', 'act-resume') + btn('stop', '⏹ Stop', 'act-stop');
+      if (st === 'stopped' && item.resume_info) return btn('resume', '↻ Restart', 'act-resume');
+      if (st === 'completed' && item.file_name && !item.file_name.endsWith('/')) {
+        return `<a class="btn-act" href="/api/item/${item.id}/file" download title="Save this file to this device">⬇ Save</a>`;
+      }
+      return '';
+    }
+
+    function itemAction(id, act, btnEl) {
+      if (!isHost && act === 'start') {            // "pending" badge: save this file now
+        triggerDownload('/api/item/' + id + '/save');
+        enterRunningState();
+        setTimeout(pollStatus, 600);
+        return;
+      }
+      if (btnEl) btnEl.disabled = true;
+      fetch(`/api/item/${id}/${act}`, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { showToast(data.error, 'error'); return; }
+          // keep the page refreshing: the batch may have looked finished a moment ago
+          if (act === 'resume' || act === 'start' || act === 'queue') enterRunningState();
+          pollStatus();
+        })
+        .catch(err => showToast('Error: ' + err, 'error'))
+        .finally(() => { if (btnEl) btnEl.disabled = false; });
+    }
+
+    // One click handler for all rows (rows are updated in place, so buttons keep working)
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('results-body').addEventListener('click', e => {
+        if (e.target.closest('[data-save]')) { enterRunningState(); setTimeout(pollStatus, 600); return; }
+        const b = e.target.closest('[data-act]');
+        if (b) itemAction(parseInt(b.dataset.id, 10), b.dataset.act, b);
+      });
+    });
+
+    const rowCache = new Map();   // item id -> <tr>
+
+    function setCell(td, html) {
+      if (td.dataset.h !== html) { td.innerHTML = html; td.dataset.h = html; }
+    }
+
+    function updateResultsTable(items, total) {
+      const tbody = document.getElementById('results-body');
+      const noteEl = document.getElementById('results-note');
+      const offset = Math.max((total || items.length) - items.length, 0);
+      noteEl.classList.toggle('hidden', offset === 0);
+      if (offset > 0) noteEl.textContent = `Showing the latest ${items.length} of ${total} items — all of them are still being saved.`;
+
+      const keep = new Set();
+      items.forEach((item, i) => {
+        keep.add(item.id);
+        let tr = rowCache.get(item.id);
+        if (!tr || !tr.isConnected) {
+          tr = document.createElement('tr');
+          for (let c = 0; c < 6; c++) tr.appendChild(document.createElement('td'));
+          tr.children[1].className = 'td-url';
+          tr.children[2].style.whiteSpace = 'nowrap';
+          rowCache.set(item.id, tr);
+        }
+        const statusClass = {
+          completed: 'badge-success', failed: 'badge-error', waiting: 'badge-waiting',
+          paused: 'badge-paused', stopped: 'badge-stopped',
+        }[item.status] || 'badge-pending';
+        const icon = TYPE_ICONS[item.file_type];
+        const typeCell = icon ? `${icon} <span style="font-size:11px;color:var(--ink-4)">${escapeHtml(item.file_type)}</span>` : '—';
+
+        let note = '';
+        if (item.status === 'failed' && item.error_message) {
+          note = `<div class="td-note error" title="${escapeHtml(item.error_message)}">${escapeHtml(item.error_message)}</div>`;
+        } else if (item.error_message) {
+          const warn = item.status === 'waiting' ? 'warn' : '';
+          note = `<div class="td-note ${warn}">${escapeHtml(item.error_message)}</div>`;
+        } else if ((item.status === 'completed' || item.status === 'downloading') && item.file_name) {
+          // while downloading, file_name holds the video title (the final file name is set at the end)
+          note = `<div class="td-note">→ ${escapeHtml(item.file_name)}</div>`;
+        }
+        const from = item.page_url ? `from ${item.page_url}\n` : '';
+
+        const tds = tr.children;
+        setCell(tds[0], String(offset + i + 1));
+        tds[1].title = from + item.url;
+        setCell(tds[1], `${escapeHtml(item.url)}${note}`);
+        setCell(tds[2], typeCell);
+        setCell(tds[3], statusBadge(item, statusClass));
+        setCell(tds[4], sizeCell(item));
+        setCell(tds[5], `<div class="row-actions">${actionButtons(item)}</div>`);
+
+        // keep the order without touching rows that are already in place
+        if (tbody.children[i] !== tr) tbody.insertBefore(tr, tbody.children[i] || null);
+      });
+      [...rowCache.keys()].forEach(id => {      // drop rows that are no longer listed
+        if (!keep.has(id)) { rowCache.get(id).remove(); rowCache.delete(id); }
+      });
+    }
+
+    /* ── History ───────────────────────────────────────────── */
+    const HISTORY_PAGE_SIZES = [10, 25, 50, 100, 500, 1000];
+    let historyPage = 1;
+    let historyPageSize = parseInt(localStorage.getItem('historyPageSize'), 10);
+    if (!HISTORY_PAGE_SIZES.includes(historyPageSize)) historyPageSize = 50;   // default
+
+    function setHistoryPage(n) {
+      historyPage = n;
+      loadHistory();
+    }
+
+    function setHistoryPageSize(size) {
+      historyPageSize = parseInt(size, 10) || 50;
+      localStorage.setItem('historyPageSize', historyPageSize);
+      historyPage = 1;
+      loadHistory();
+    }
+
+    // 1 … 4 5 [6] 7 8 … 20
+    function pageButtons(page, pages) {
+      const nums = new Set([1, pages, page - 2, page - 1, page, page + 1, page + 2]);
+      const list = [...nums].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+      let out = '', prev = 0;
+      list.forEach(n => {
+        if (n - prev > 1) out += '<span class="pager-gap">…</span>';
+        out += `<button class="btn btn-sm ${n === page ? 'btn-primary' : 'btn-secondary'}" onclick="setHistoryPage(${n})">${n}</button>`;
+        prev = n;
+      });
+      return out;
+    }
+
+    function historyPager(data) {
+      const { page, pages, total, page_size } = data;
+      const from = total ? (page - 1) * page_size + 1 : 0;
+      const to = Math.min(page * page_size, total);
+      const sizes = HISTORY_PAGE_SIZES.map(n =>
+        `<option value="${n}" ${n === page_size ? 'selected' : ''}>${n}</option>`).join('');
+      return `<div class="history-pager">
+        <div class="pager-size">
+          <span>Rows per page</span>
+          <select class="opt-select" onchange="setHistoryPageSize(this.value)">${sizes}</select>
+          <span>Showing ${from}–${to} of ${total}</span>
+        </div>
+        <div class="pager-pages">
+          <button class="btn btn-sm btn-secondary" onclick="setHistoryPage(1)" ${page <= 1 ? 'disabled' : ''}>« First</button>
+          <button class="btn btn-sm btn-secondary" onclick="setHistoryPage(${page - 1})" ${page <= 1 ? 'disabled' : ''}>‹ Prev</button>
+          ${pageButtons(page, pages)}
+          <button class="btn btn-sm btn-secondary" onclick="setHistoryPage(${page + 1})" ${page >= pages ? 'disabled' : ''}>Next ›</button>
+          <button class="btn btn-sm btn-secondary" onclick="setHistoryPage(${pages})" ${page >= pages ? 'disabled' : ''}>Last »</button>
+        </div>
+      </div>`;
+    }
+
+    const historyLinks = {};     // batch id -> list of its links (for "Copy links")
+
+    // History keeps only the links: "Download again" loads them back into the Downloader list
+    function reuseHistoryLinks(id) {
+      fetch(`/api/history/${id}/links`).then(r => r.json()).then(data => {
+        const urls = (data && data.urls) || [];
+        if (!urls.length) { showToast('No links stored for this batch', 'error'); return; }
+        let added = 0;
+        urls.forEach(u => { if (!linkItems.some(i => i.url === u)) { addLinkItem(u); added++; } });
+        showToast(added + ' link(s) added to the Downloader - press Download to save them again', 'success');
+        showSection('download');
+      }).catch(() => showToast('Could not load the links', 'error'));
+    }
+
+    function copyHistoryLinks(id) {
+      fetch(`/api/history/${id}/links`).then(r => r.json()).then(d => copyText((d && d.urls || historyLinks[id] || []).join('\n')))
+        .catch(() => copyText((historyLinks[id] || []).join('\n')));
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      const done = () => showToast('Links copied', 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, () => showToast('Could not copy', 'error'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { showToast('Could not copy', 'error'); }
+        ta.remove();
+      }
+    }
+
+    // the links of one batch: first three visible, the rest inside "show more"
+    function historyLinksCell(b) {
+      const links = b.links || [];
+      if (!links.length) return '<span style="color:var(--ink-4)">—</span>';
+      historyLinks[b.id] = links.map(l => l.url);
+      const one = l => {
+        const icon = (typeof TYPE_ICONS !== 'undefined' && TYPE_ICONS[l.type]) || '🔗';
+        const safe = /^https?:\/\//i.test(l.url);
+        const label = escapeHtml(l.url);
+        const a = safe
+          ? `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" title="${label}">${icon} ${label}</a>`
+          : `<a title="${label}">${icon} ${label}</a>`;
+        const name = l.name ? `<span class="hl-name" title="${escapeHtml(l.name)}">→ ${escapeHtml(l.name)}</span>` : '';
+        return `<span class="hl-item">${a}${name}</span>`;
+      };
+      const head = links.slice(0, 3).map(one).join('');
+      const rest = links.slice(3);
+      const more = rest.length
+        ? `<details><summary>${rest.length} more link${rest.length !== 1 ? 's' : ''}</summary>${rest.map(one).join('')}</details>` : '';
+      const hidden = b.links_more ? `<span style="color:var(--ink-4)">+${b.links_more} more not shown</span><br>` : '';
+      const copy = links.length > 1 || b.links_more
+        ? `<button type="button" class="hl-copy" onclick="copyHistoryLinks('${b.id}')">Copy links</button>` : '';
+      return head + more + hidden + copy;
+    }
+
+    function loadHistory() {
+      fetch(`/api/history?page=${historyPage}&page_size=${historyPageSize}`)
+        .then(r => r.json())
+        .then(data => {
+          const container = document.getElementById('history-content');
+          const toolbar = document.getElementById('history-toolbar');
+          if (toolbar) toolbar.style.display = (data.batches && data.total > 0) ? 'flex' : 'none';
+          if (!data.batches || data.total === 0) {
+            container.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><h3>No downloads yet</h3><p>Your download history will appear here after your first batch.</p></div>`;
+            return;
+          }
+          historyPage = data.page;   // the server may have moved us to a valid page
+          const offset = (data.page - 1) * data.page_size;
+          let html = `<div class="history-table-wrap"><table class="history-table">
+            <thead><tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Links</th>
+              <th>Destination Folder</th>
+              <th class="num">Total</th>
+              <th class="num">Done</th>
+              <th class="num">Images</th>
+              <th class="num">Videos</th>
+              <th class="num">Pages</th>
+              <th class="num">Other</th>
+              <th class="num">Failed</th>
+              <th class="col-actions"></th>
+            </tr></thead><tbody>`;
+          data.batches.forEach((b, i) => {
+            const date = new Date(b.created_at).toLocaleString();
+            const statusClass = b.status === 'completed' ? 'badge-success' : b.status === 'failed' ? 'badge-error' : 'badge-pending';
+            html += `
+            <tr>
+              <td>${offset + i + 1}</td>
+              <td class="col-date">${date}</td>
+              <td><span class="badge ${statusClass}">${escapeHtml(b.status)}</span></td>
+              <td class="col-links">${historyLinksCell(b)}</td>
+              <td class="col-folder">${escapeHtml(b.folder_path)}</td>
+              <td class="num">${b.total_links || 0}</td>
+              <td class="num" style="color:var(--green-text)">${b.total_success || 0}</td>
+              <td class="num" style="color:var(--accent-text)">${b.total_images || 0}</td>
+              <td class="num" style="color:var(--ship)">${b.total_videos || 0}</td>
+              <td class="num" style="color:var(--develop)">${b.total_pages || 0}</td>
+              <td class="num">${b.total_other || 0}</td>
+              <td class="num" style="color:var(--red-text)">${b.total_failed || 0}</td>
+              <td class="col-actions">${b.files_deleted ? `<span class="badge badge-stopped" title="An older version kept a copy of these files on the server; it was removed. Download the links again to save them to your device.">Files removed</span> ` : ''}${(!isHost && !b.files_deleted) ? `<button class="btn btn-sm btn-primary" onclick="reuseHistoryLinks('${b.id}')" title="Put this batch's links back into the Downloader">↻ Download again</button> ` : (b.total_success || 0) > 0 && !b.files_deleted ? `<a class="btn btn-sm btn-primary" href="/api/batch/${b.id}/zip" download title="Save the finished files as a ZIP">⬇ ZIP</a> ` : ''}<button class="btn btn-sm btn-danger" onclick="deleteHistory('${b.id}')">Delete</button></td>
+            </tr>`;
+          });
+          html += '</tbody></table></div>' + historyPager(data);
+          container.innerHTML = html;
+        });
+    }
+
+    function deleteHistory(id) {
+      if (!confirm('Delete this history record?')) return;
+      fetch(`/api/history/${id}`, { method: 'DELETE' })
+        .then(() => { showToast('Deleted', 'success'); loadHistory(); loadStats(); });
+    }
+
+    function deleteAllHistory() {
+      const total = document.getElementById('hist-stat-total').textContent;
+      if (!confirm(`Delete the entire download history?\n\nThis removes every record and resets the totals above (${total} items).\nFiles you already saved stay on your device. A download that is running right now is kept.`)) return;
+      fetch('/api/history', { method: 'DELETE' })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) { showToast(data.error, 'error'); return; }
+          let msg = 'History deleted';
+          if (data.kept_running) msg += ' (the running download was kept)';
+          showToast(msg, 'success');
+          // the counters of a deleted batch must not stay on the Downloader page
+          if (!(data.kept || []).includes(currentBatchId)) resetDownloadCounters();
+          historyPage = 1;
+          loadHistory();
+          loadStats();
+        })
+        .catch(err => showToast('Could not delete the history: ' + err, 'error'));
+    }
+
+    // Back to zero: the Downloader page's counters, Live Results and progress bar
+    function resetDownloadCounters() {
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      currentBatchId = null;
+      batchActive = false;
+      lastBatch = null;
+      ['stat-total', 'stat-success', 'stat-images', 'stat-videos', 'stat-pages', 'stat-other', 'stat-failed']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0'; });
+      updateResultsSummary({});
+      document.getElementById('results-body').innerHTML = '';
+      rowCache.clear();
+      ['stats-row', 'results-card', 'top-progress-wrap', 'btn-cancel-batch', 'results-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const topBar = document.getElementById('top-progress-bar');
+      if (topBar) topBar.style.width = '0%';
+    }
+
+    /* ── Clear All ─────────────────────────────────────────── */
+    function clearAll() {
+      linkItems = [];
+      renderLinkList();
+      const bulkInput = document.getElementById('bulk-links-input');
+      if (bulkInput) bulkInput.value = '';
+      const singleInput = document.getElementById('single-link-input');
+      if (singleInput) singleInput.value = '';
+      clearFile();
+      const topWrap = document.getElementById('top-progress-wrap');
+      if (topWrap) topWrap.classList.add('hidden');
+      const cancelBtn = document.getElementById('btn-cancel-batch');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+      loadStats();
+    }
+
+    /* ── Toast ─────────────────────────────────────────────── */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+      toast.innerHTML = `<span>${icon}</span> ${escapeHtml(msg)}`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(8px)'; setTimeout(() => toast.remove(), 300); }, 4000);
+    }
+
+    /* ── Helpers ───────────────────────────────────────────── */
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function formatEta(sec) {
+      sec = Math.max(1, Math.round(sec));
+      if (sec < 60) return `~${sec}s left`;
+      if (sec < 3600) return `~${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s left`;
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+      return sec >= 86400 ? '>1 day left' : `~${h}h ${String(m).padStart(2, '0')}m left`;
+    }
+
+    function formatSpeed(bps) {
+      if (bps < 1024) return bps + ' B/s';
+      if (bps < 1048576) return (bps / 1024).toFixed(0) + ' KB/s';
+      return (bps / 1048576).toFixed(2) + ' MB/s';
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+
+</html>

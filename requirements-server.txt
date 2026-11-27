@@ -1,0 +1,8 @@
+# Used by the Dockerfile (Railway). No Playwright: the image stays small and starts fast.
+flask>=3.0
+requests>=2.31
+openpyxl>=3.1
+gunicorn>=22.0
+yt-dlp[default,curl-cffi]
+# JavaScript runtime that yt-dlp needs for YouTube
+deno

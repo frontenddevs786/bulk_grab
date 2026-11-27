@@ -1,0 +1,12 @@
+.git
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+downloads/
+browser_profile/
+cookies.txt
+*.orig
+*.pre_server
+*.md
